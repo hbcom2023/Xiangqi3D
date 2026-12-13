@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>弈境 · 3D 中国象棋 1.4.0</title>
+<link rel="icon" href="seal.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="share.css">
+</head>
+<body>
+<canvas id="land" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <div class="logo">弈境<span>象<br>棋</span></div>
+    <div class="sub">中国象棋</div>
+  </header>
+  <nav id="tools">
+    <button id="sound" title="开关音效 (M)" data-i="sound">音效</button>
+    <button id="view" title="切换视角 (V) · 按住右键拖动自由调整" data-i="view">视角</button>
+    <button id="flip" title="翻转棋盘 (F)" data-i="flip">翻转</button>
+    <button id="full" title="全屏显示" data-i="full">全屏</button>
+    <button id="friends" title="好友联机 · 对弈与模型共享" data-i="friends">好友</button>
+    <button id="help" title="怎么玩" data-i="help">帮助</button>
+  </nav>
+  <section id="stage">
+    <canvas id="board" aria-label="中国象棋棋盘，点选棋子再点击落点，也可拖到落点"></canvas>
+    <div id="toast" hidden role="status"></div>
+    <div id="loading">正在摆棋…</div>
+  </section>
+  <aside>
+    <section class="panel">
+      <div class="head"><h1 id="mode">人机对弈</h1><button id="settings" data-i="settings">模型设置</button></div>
+      <div class="players">
+        <button class="player" id="black" title="更换黑方棋手">
+          <span class="seal">將</span><span class="identity"><b></b><small></small></span><span class="turn"></span><i data-i="right"></i>
+        </button>
+        <button class="player" id="red" title="更换红方棋手">
+          <span class="seal">帥</span><span class="identity"><b></b><small></small></span><span class="turn"></span><i data-i="right"></i>
+        </button>
+      </div>
+      <div class="situation"><span id="round"></span><strong id="status" aria-live="polite"></strong></div>
+      <div id="notice" hidden role="alert"></div>
+      <section class="record">
+        <div class="recordHead"><b data-i="book">棋谱</b><small id="meter"></small><button id="save" title="导出棋谱" aria-label="导出棋谱" data-i="download"></button></div>
+        <div id="history"></div>
+        <div class="review"><button id="home" title="开局" aria-label="开局" data-i="home"></button><button id="prev" title="上一步" aria-label="上一步" data-i="left"></button>
+          <span id="step">0 / 0</span><button id="next" title="下一步" aria-label="下一步" data-i="right"></button><button id="end" title="最新局面" aria-label="最新局面" data-i="end"></button></div>
+      </section>
+      <div class="actions"><button id="undo" data-i="undo">悔棋</button><button id="hint" data-i="hint">提示</button><button id="pause" data-i="pause">暂停</button></div>
+      <div class="bottom"><button id="new" class="gold" data-i="plus">新对局</button><button id="resign" data-i="flag">认输</button></div>
+    </section>
+  </aside>
+</main>
+<dialog id="setup">
+  <div class="head"><h2>新对局</h2><button data-close data-i="close" aria-label="关闭"></button></div>
+  <div class="presets"><button id="solo">人机对弈</button><button id="duel">模型对弈</button><button id="two">双人同屏</button></div>
+  <div class="fields" id="fields"></div>
+  <button id="swap" data-i="flip">交换红黑</button>
+  <div id="cloud">
+    <div class="pair"><label for="limit">本局 API 请求上限</label><input id="limit" type="number" min="1" max="500" value="60"></div>
+    <p id="costNote">模型每次行棋可能产生费用，达到本局上限自动暂停。</p>
+    <div class="modelTools"><button id="toKeys" class="link" data-i="settings">设置密钥 / 检测连接</button>
+      <button id="refreshModels" class="link" data-i="flip">刷新型号</button></div>
+  </div>
+  <div class="pair"><label for="pace">电脑每步最短用时</label><select id="pace"><option value="600">0.6 秒</option><option value="1400" selected>1.4 秒</option><option value="3000">3 秒</option><option value="5000">5 秒</option></select></div>
+  <p class="error" id="setupError"></p>
+  <div class="dialogActions"><button id="apply">沿用当前棋局</button><button id="start" class="gold">开始新局</button></div>
+</dialog>
+<dialog id="keys">
+  <div class="head"><h2>模型设置 <small class="version">1.4.0</small></h2><button data-close data-i="close" aria-label="关闭"></button></div>
+  <p>请复制创建弹窗中的完整密钥（通常以 sk- 开头），不要复制列表里的 ID。点「检测」保存并读取模型列表。密钥只显示遮罩和位数。勾选「本机记住」后使用 Windows 加密，未勾选仅本次有效。</p>
+  <div id="credentials"></div>
+  <p id="keyStatus" aria-live="polite"></p>
+  <div class="dialogActions"><button class="gold" id="finishKeys">完成</button></div>
+</dialog>
+<dialog id="sharing">
+  <div class="head"><h2>好友联机</h2><button data-close data-i="close" aria-label="关闭"></button></div>
+  <div id="shareIntro">
+    <div class="presets"><button id="asHost">邀请好友</button><button id="asGuest">加入好友</button></div>
+    <div class="sharePair"><label for="netMode">连接方式</label><select id="netMode"><option value="direct">好友直连 · 邀请码</option><option value="room">中继房间 · 需自备服务</option></select></div>
+    <div id="serverForm" hidden>
+      <label for="relayURL">双方使用同一个可信中继</label>
+      <input id="relayURL" type="url" spellcheck="false" autocomplete="off" placeholder="wss://你的域名/xiangqi" maxlength="256">
+      <p class="fine">没有公共服务器。中继运营者可以看到棋步和型号，密钥留在本机。请只使用信任的服务。</p>
+      <div class="sharePair" id="joinCode" hidden><label for="roomCode">房间号</label><input id="roomCode" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="六位数字"></div>
+    </div>
+    <section id="hostForm">
+      <p>连接后你执红，好友执黑。双方都能亲自下棋，也能各选一位电脑或模型棋手。</p>
+      <label class="lan"><input id="lending" type="checkbox">共享我的 DeepSeek / Kimi 额度</label>
+      <div id="lendForm" hidden>
+      <div class="sharePair"><label for="lendA">可用型号</label><select id="lendA"></select></div>
+      <div class="sharePair"><label for="lendB">第二型号</label><select id="lendB"></select></div>
+      <div class="sharePair"><label for="shareCap">总次数</label><input id="shareCap" type="number" min="1" max="500" value="20">
+        <label for="minutes">有效期</label><select id="minutes"><option value="10">10 分钟</option><option value="30" selected>30 分钟</option><option value="60">1 小时</option><option value="120">2 小时</option></select></div>
+      <p class="fine">你承担共享模型费用。好友可单独开局。双方跨局共用次数，失败也扣次数，金额按平台计费。密钥留在本机。</p>
+      <button class="link" id="readLending" data-i="flip">刷新型号</button></div>
+    </section>
+    <section id="guestForm" hidden>
+      <p>粘贴好友私发的邀请码，生成回执码发还对方。双方可同盘对弈。若对方提供了模型，还可用好友额度单独开局。</p>
+      <label for="incoming">收到的邀请码</label>
+      <textarea id="incoming" rows="3" spellcheck="false" autocomplete="off" maxlength="18000" placeholder="粘贴以 YJ1-I 开头的完整邀请码"></textarea>
+    </section>
+    <div id="directNote"><label class="lan"><input type="checkbox" id="lanOnly">局域网模式（双方都勾选，停用 STUN）</label>
+    <p class="fine">通过 WebRTC 直连，双方可能获知对方的 IP。跨网时使用 Cloudflare STUN 获取连接地址。只和认识的朋友私下交换连接码，勿发到群里。</p></div>
+    <button id="makeCode" class="gold">生成邀请码</button>
+  </div>
+  <section id="pairing" hidden>
+    <h3 id="pairTitle"></h3><p id="pairMessage"></p>
+    <div id="roomPanel" hidden>
+      <div class="linkStatus">房间号 <strong id="roomNumber"></strong></div>
+      <div class="linkStatus" id="pinLine" hidden>核对码 <strong id="pairPin"></strong></div>
+      <button id="copyRoom" class="link">复制房间号</button>
+      <button id="acceptRoom" class="gold" hidden>核对一致，确认连接</button>
+    </div>
+    <div id="outBlock">
+      <textarea readonly id="outgoing" aria-label="待发送的连接码" spellcheck="false" rows="3"></textarea>
+      <button class="link" id="copyLink">复制连接码</button>
+    </div>
+    <div id="replyBlock" hidden>
+      <label for="replyText">好友发回的回执码</label>
+      <textarea id="replyText" rows="2" placeholder="粘贴以 YJ1-R 开头的完整回执码" spellcheck="false" autocomplete="off" maxlength="18000"></textarea>
+      <button class="gold" id="acceptReply">确认连接</button>
+    </div>
+  </section>
+  <section id="liveShare" hidden>
+    <div class="linkStatus"><strong id="shareRole"></strong><span id="shareClock"></span></div>
+    <div id="pool"><div id="shareCount"></div><progress id="shareProgress" value="0" max="20"></progress>
+    <div id="sharedChoices"></div><p id="shareState" role="status"></p></div>
+    <section id="room">
+      <h3 id="seatTitle"></h3>
+      <div class="sharePair"><label for="seat">我方棋手</label><select id="seat"></select></div>
+      <button id="ownModels" class="link">加载我自己的云模型</button>
+      <p id="seatCost" class="fine"></p>
+      <p id="seatState" role="status"></p>
+      <button class="gold" id="gameReady">准备对弈</button>
+      <button id="takeSeat" hidden>我来接手，改为亲自下棋</button>
+      <button id="leaveMatch" hidden>结束本局，返回房间</button>
+    </section>
+    <p id="soloTitle" class="fine">也可用好友额度单独开局，代下时会发送本局走法</p>
+    <div id="joinActions" class="dialogActions"><button id="watchFriends">模型对弈</button><button id="vsFriend">人机对弈</button></div>
+  </section>
+  <p id="netStatus" role="status"></p>
+  <p class="error" id="shareError" role="alert"></p>
+  <button id="disconnect" hidden>取消配对</button>
+</dialog>
+<dialog id="guide">
+  <div class="head"><h2>弈境 · 玩法</h2><button data-close data-i="close" aria-label="关闭"></button></div>
+  <h3>开局与走棋</h3><p>红方先行。点击棋子，再点青色落点或带红圈的目标。也可直接拖动棋子。金圈为选中，棕圈为上一着。按住右键拖动可调视角。</p>
+  <p>车走直线，炮隔一子吃子，马走日且会蹩腿，象走田不过河且不可塞眼。士斜行、将帅直行，都在九宫内一步一格。兵卒向前，过河可横走，不能后退。不能送将或让将帅照面。</p>
+  <h3>对局与复盘</h3><p>点棋手可中途换人，点「新对局」可分别指定双方。点棋谱回看任意一步，返回最后一步后按「继续」。人机悔棋退到你上次下棋前。模型局可暂停，已发出的请求仍可能计费。</p>
+  <p>将死或困毙判负。休闲规则下，三次重复时单方长将判负，其他重复判和。连续 60 回合未吃子或只剩将帅士象也判和。未细分竞赛长捉判例。</p>
+  <h3>好友联机</h3><p>一方在「好友」里生成邀请码并私发，另一方点「加入好友」粘贴，生成回执码私发回来。邀请方粘贴回执并确认。双方各选自己的棋手，点「准备对弈」进入同一局。邀请方执红。对局时请保持游戏开启，在「好友」可结束本局或断开。部分网络无法异地直连。</p>
+  <p>邀请时可勾选共享额度。两人可以选共享模型，好友还可以单独开局。邀请人付费，次数按请求扣减，跨局累计。未开启共享也可以联网下棋。离线可选本地电脑或双人同屏。</p>
+  <h3>中继房间</h3><p>直连失败时，双方可以选择「中继房间」，填写同一个已部署的可信服务地址。邀请方发送六位房间号。朋友加入后，请另外通过语音或聊天核对双方显示的核对码，确认后再开局。短暂掉线可自动重连，刷新或关闭窗口无法续局。</p>
+  <p>快捷键　M 音效　V 视角　F 翻转　空格 暂停 / 继续</p>
+</dialog>
+<dialog id="confirm"><h2 id="question"></h2><p id="details"></p><div class="dialogActions"><button data-close>取消</button><button class="gold" id="yes">确定</button></div></dialog>
+<script type="module" src="app.mjs"></script>
+</body></html>

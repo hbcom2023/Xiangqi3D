@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict');
+const test=require('./screen.cjs');
+test(async (p,shot)=>{
+  const dialog=p.locator('#keys'),row=n=>p.locator('#credentials section').nth(n);
+  const input=n=>row(n).locator('input[type=password]');
+  const action=async(n,label)=>row(n).getByRole('button',{name:label,exact:true}).click();
+  const status=async(n,txt)=>row(n).locator('small').filter({hasText:txt}).waitFor();
+  await dialog.waitFor();
+  await status(0,'未配置');
+  for(const [n,bad,detail] of [[0,'12345678-1234-1234-1234-123456789012','UUID'],[1,'ak-'+'1'.repeat(20),'编号']]){
+    await input(n).fill(bad);p.expectModel400='key';await action(n,'检测');
+    await row(n).locator('.keyissue').filter({hasText:detail}).waitFor();
+    await input(n).fill('');
+  }
+  await input(0).fill('  Authorization: Bearer "sk-test-deepseek-11111"  ');
+  await action(0,'应用');await status(0,'本次已保存 · 待检测');
+  assert.equal(await input(0).inputValue(),'');
+  assert.match(await input(0).getAttribute('placeholder'),/••••.*22 位/);
+  await action(0,'检测');await status(0,'检测通过');
+  await input(1).fill('sk-test-wrong-test-data');
+  p.expectModel400='models';
+  await action(1,'检测');await status(1,'认证未通过');
+  assert.match(await row(1).innerText(),/127\.0\.0\.1:\d+ 返回 HTTP 401/);
+  assert.doesNotMatch(await dialog.innerText(),/DO-NOT-ECHO|sk-test/);
+  await status(0,'检测通过');await shot('keys-failed');
+  await input(1).fill('sk-test-kimi-22222');
+  await action(1,'检测');await status(1,'检测通过');
+  await p.locator('#finishKeys').click();await dialog.waitFor({state:'hidden'});
+  await p.locator('#settings').click();await status(0,'检测通过');await status(1,'检测通过');
+  await p.reload();await p.locator('#loading').waitFor({state:'hidden'});
+  await p.locator('#settings').click();await status(0,'检测通过');await status(1,'检测通过');
+  assert.match(await input(1).getAttribute('placeholder'),/••••.*18 位/);
+  await action(0,'检测');await status(0,'检测通过');
+  const remember=row(1).locator('input[type=checkbox]');
+  await remember.check();await status(1,'已加密保存 · 检测通过');
+  await shot('keys-success');
+  await remember.uncheck();await status(1,'本次已保存 · 检测通过');
+  await input(1).fill('sk-test****');p.expectModel400='key';await action(1,'检测');
+  await row(1).locator('.keyissue').filter({hasText:'遮挡'}).waitFor();
+  await input(1).fill('');await action(1,'检测');await status(1,'检测通过');
+  await action(1,'清除');await status(1,'未配置');await status(0,'检测通过');
+  assert.equal(await input(1).getAttribute('placeholder'),'粘贴完整 API Key');
+  console.log('Browser to real local HTTP headers, cleanup, masked display, 401, recovery, reload and clearing passed.');
+},{mock:true}).catch(e=>{console.error(e);process.exitCode=1;});

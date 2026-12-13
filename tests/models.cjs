@@ -1,0 +1,58 @@
+const assert=require('node:assert/strict');
+const test=require('./screen.cjs');
+test(async(p,shot)=>{
+  const click=id=>p.locator('#'+id).click();
+  const select=(id,value)=>p.selectOption('#'+id,value);
+  const options=s=>p.locator('#model'+s+' option').allTextContents();
+  const chosen=s=>p.inputValue('#model'+s);
+  const see=(id,txt)=>p.locator('#'+id).filter({hasText:txt}).waitFor();
+  const actual=['sk-test-deepseek-11111','sk-test-kimi-22222'];
+  const hosts=['deepseek','kimi'], requests=[], sent=[];
+  p.on('request',r=>{if(r.url().endsWith('/api/models'))requests.push(r.postDataJSON().provider);});
+  await p.route('**/api/move',async r=>{
+    const {model,provider,legal}=r.request().postDataJSON();
+    sent.push([provider,model]);
+    await r.fulfill({json:{move:legal[1],tokens:100}});
+  });
+  await p.locator('#keys').waitFor();
+  for(let n=0;n<2;n++){
+    const row=p.locator('.keyrow').nth(n);
+    await row.locator('input').fill(actual[n]);
+    await row.getByRole('button',{name:'检测'}).click();
+    await see('state-'+hosts[n],'检测通过');
+  }
+  await click('finishKeys');await p.locator('#keys').waitFor({state:'hidden'});
+  await click('new');await click('duel');
+  await see('info1','可选 2 个型号');await see('info-1','可选 6 个型号');
+  assert.deepEqual(await options(1),['deepseek-flash','deepseek-test-pro']);
+  assert.equal((await options(-1)).length,6);
+  assert.deepEqual(requests,hosts);
+  await p.reload();await p.locator('#loading').waitFor({state:'hidden'});
+  await click('new');await click('duel');
+  await see('info1','可选 2 个型号');await see('info-1','可选 6 个型号');
+  assert.equal(requests.length,4);
+  await select('model1','deepseek-test-pro');await select('model-1','kimi-test-6');
+  await click('swap');assert.equal(await chosen(1),'kimi-test-6');assert.equal(await chosen(-1),'deepseek-test-pro');
+  await click('swap');
+  await select('kind-1','deepseek');await select('model-1','deepseek-flash');
+  assert.equal(await chosen(1),'deepseek-test-pro');assert.equal(await chosen(-1),'deepseek-flash');
+  await click('refreshModels');await see('info1','可选 2 个型号');
+  assert.equal(requests.length,5);
+  await select('kind-1','kimi');assert.equal(await chosen(-1),'kimi-test-6');
+  await click('toggle-1');await p.fill('#custom-1','handwritten-id');await click('swap');
+  assert.equal(await p.inputValue('#custom1'),'handwritten-id');
+  await click('swap');await click('toggle-1');await select('model-1','kimi-test-6');
+  await click('two');await click('duel');
+  assert.equal(await chosen(1),'deepseek-test-pro');assert.equal(await chosen(-1),'kimi-test-6');
+  await p.setViewportSize({width:390,height:844});
+  await shot('model-mobile');
+  assert.ok(await p.locator('#setup').evaluate(d=>d.scrollWidth<=d.clientWidth));
+  await p.setViewportSize({width:1366,height:768});await shot('model-desktop');
+  await p.fill('#limit','2');await select('pace','600');await click('start');
+  await see('notice','上限');assert.deepEqual(sent,[['deepseek','deepseek-test-pro'],['kimi','kimi-test-6']]);
+  await click('red');assert.equal(await chosen(1),'deepseek-test-pro');assert.equal(await chosen(-1),'kimi-test-6');
+  await select('kind-1','deepseek');await select('model-1','deepseek-flash');
+  await p.fill('#limit','4');await click('apply');await p.locator('#setup').waitFor({state:'hidden'});await see('step','4 / 4');await see('notice','上限');
+  assert.deepEqual(sent.slice(2),[['deepseek','deepseek-test-pro'],['deepseek','deepseek-flash']]);
+  console.log('Passed: 2/6 models, refresh/reload, switching and swapping, manual entry, same provider, per-side outgoing model IDs.');
+},{mock:true}).catch(e=>{console.error(e);process.exitCode=1;});

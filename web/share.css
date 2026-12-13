@@ -1,0 +1,44 @@
+body.linked :is(#red,#black,.ply button):disabled{opacity:1;cursor:default}
+body.linked :is(#red,#black)>svg{visibility:hidden}
+#sharing #takeSeat{margin-bottom:.5em;border:1px solid var(--line);color:#f7d99d;padding:.6em;width:100%}
+#friends.live{color:#fff3ca;background:#195246cc;box-shadow:inset 0 0 0 1px #ddc28291}
+#friends.live svg{color:#9cf6ba}
+#sharing{width:min(94vw,max(540px,36em));padding:1.4em 1.65em}
+#sharing #room{border-top:1px solid var(--line);padding-top:.7em;margin-top:.9em}
+#sharing h3{font:1.22em var(--kai);color:#f3dcaa;margin:.5em 0}
+#sharing #soloTitle{margin-top:1.4em;margin-bottom:.25em}
+#sharing #joinActions{margin-top:.3em}
+#seatState{font-size:.94em;color:#b3dec7}
+#leaveMatch{width:100%;padding:.66em;border:1px solid var(--line)}
+#sharing .head{margin-bottom:.8em}
+#sharing .sharePair{display:flex;align-items:center;gap:.7em;margin:.85em 0}
+#sharing .sharePair label{min-width:4.25em}
+#sharing .sharePair select,#sharing .sharePair input{flex:1;min-width:0}
+#sharing .sharePair input{max-width:6em}
+#sharing .fine{font-size:.86em;line-height:1.6;color:#b5c8bd}
+#sharing p:empty{display:none}
+#sharing .lan{display:flex;align-items:center;gap:.5em;font-size:.92em;color:#ead6ae;margin-top:.72em}
+#sharing .lan input{width:1.1em;height:1.1em;accent-color:var(--gold)}
+#sharing textarea{display:block;resize:vertical;width:100%;font:13px/1.5 Consolas,monospace;border-radius:8px;background:#061a1d;color:#ede5c9;border:1px solid var(--line);padding:.72em;margin:.55em 0;word-break:break-all}
+#sharing .link{padding:.35em 0}
+#sharing button.gold,#disconnect{padding:.74em;width:100%;margin-top:.45em}
+#disconnect{border:1px solid #edaf8d73;color:#ffbc99}
+#replyBlock{border-top:1px solid var(--line);padding-top:.86em;margin-top:.82em}
+.linkStatus{display:flex;align-items:center;justify-content:space-between;color:#addebd}
+#roomPanel strong{font:600 1.55em/1.6 Consolas,monospace;color:#f4d499;letter-spacing:.12em}
+#serverForm>input{width:100%;margin:.5em 0}
+#joinCode input{max-width:10em!important}
+#netStatus{color:#fce2a7}
+#shareClock{color:var(--soft);font-size:.9em}
+#shareCount{font:1.6em/1.3 var(--kai);color:var(--gold);margin:.65em 0 .22em}
+#shareProgress{width:100%;height:.64em;accent-color:var(--gold);margin-bottom:.75em}
+#sharedChoices{white-space:pre-wrap;word-break:break-word;color:#d2dece;font-size:.93em}
+#sharing .dialogActions button{margin:0;white-space:nowrap}
+#sharing .dialogActions{margin-bottom:.56em}
+@media(max-width:520px){
+  #sharing{padding:1.25em}
+  #sharing .sharePair{gap:.4em}
+  #sharing .sharePair label{min-width:3.15em}
+  #sharing .sharePair input{max-width:4.5em}
+  #tools button{padding:.4em .45em}
+}
