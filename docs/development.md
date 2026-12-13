@@ -62,3 +62,19 @@ Remove-Item Env:YIJING_EXE
 ```
 
 构建目录、模型凭据、临时文件、下载的依赖、个人棋谱和测试输出均不属于源码。提交时显式选择变更，先检查 `git diff --cached`。如果新增了游戏源码或教程图片，请在审查后同步更新文件清单。
+
+## 发布 Windows 下载文件
+
+游戏主页和图文教程使用 [GitHub 的最新发行版直链](https://docs.github.com/zh/repositories/releasing-projects-on-github/linking-to-releases)。更新版本时，先在单独的发布目录中准备两份经过测试的文件，保持以下附件名不变。
+
+| 构建产物 | GitHub Releases 附件名 |
+| --- | --- |
+| 单文件 EXE | `Yijing-Xiangqi-Windows-x64.exe` |
+| 含 EXE、中文说明和许可文件的 ZIP | `Yijing-Xiangqi-Windows-x64.zip` |
+
+版本号写在发行标签和说明中。创建草稿后先核对附件的 SHA-256，再发布为最新正式版。发布后从项目主页分别下载文件，核对哈希以及 ZIP 中的 EXE。GitHub 自动生成的 Source code 文件只包含版本所对应的源码。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Yijing-Xiangqi-Windows-x64.exe'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Yijing-Xiangqi-Windows-x64.zip'
+```

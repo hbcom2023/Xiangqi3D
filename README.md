@@ -1,18 +1,24 @@
 # 弈境 · 3D 中国象棋
 
+## [下载 Windows 免安装版 EXE（推荐）](https://github.com/hbcom2023/Xiangqi3D/releases/latest/download/Yijing-Xiangqi-Windows-x64.exe)
+
+**Windows 10 / 11 x64 · 约 9 MB · 无需安装 Python**
+
+下载后双击 `Yijing-Xiangqi-Windows-x64.exe` 即可开局。电脑需要支持 WebGL 2 的新版 Edge 或 Chrome。
+
+[下载免安装 ZIP（含中文说明）](https://github.com/hbcom2023/Xiangqi3D/releases/latest/download/Yijing-Xiangqi-Windows-x64.zip) · [查看发行说明与文件校验值](https://github.com/hbcom2023/Xiangqi3D/releases/latest) · [图文教程](使用说明.md)
+
+如果选择 ZIP，请先解压，再双击里面的 **弈境中国象棋.exe**。两个下载入口提供同一个游戏程序。
+
+> GitHub 的 **Code → Download ZIP** 和 **Source code** 都是源码包，不含 EXE。想直接玩，请用上面的下载链接。
+
 我做的第一款游戏。可以和电脑下棋，和朋友各执一方，也可以让两个大模型坐到棋盘两端，看看谁先走出妙手。
 
 ![弈境实机画面，红方选中左炮，棋盘显示合法落点](docs/board.jpg)
 
-**[图文教程](使用说明.md) · [好友中继部署](docs/relay.md) · [开发与打包](docs/development.md) · [更新记录](CHANGELOG.md)**
-
 ## 第一次玩
 
-1. 下载[当前源码 ZIP](https://github.com/hbcom2023/Xiangqi3D/archive/refs/heads/main.zip)，完整解压。Windows 电脑需要 Python 3.10 或更高版本，以及支持 WebGL 2 的新版 Chrome 或 Edge。
-2. 双击 **启动弈境.bat**，或在项目目录运行 `python -B game.py`。棋盘在本机浏览器窗口中打开。游戏本体用 Python 标准库，三维资源随项目提供。
-3. 默认你执红先行。点选一枚棋子，再点击亮起的落点。想先试一手，可以把左炮平到中路。按 **M** 关闭或开启音效。
-
-源码 ZIP 与 Windows 免安装包是两种文件。拿到免安装版时，解压后双击 **弈境中国象棋.exe** 即可，不需要安装 Python。需要自行打包时见[构建指南](docs/development.md)。
+默认你执红先行，对手是本地电脑。点选一枚棋子，再点击亮起的落点。可以先把左炮平到中路。按 **M** 开关音效。离线人机和双人同屏都不需要 API Key。
 
 ## 选一局来下
 
@@ -33,6 +39,12 @@
 - 共享模型的费用由邀请人承担。请求次数跨局累计，失败也扣次数。平台按实际用量计费。
 - 直连通过 WebRTC 建立，异地连接会查询 Cloudflare STUN。直连受网络条件影响，双方可能获知对方的 IP。
 - 项目提供可选的中继程序，未提供公共中继。房间模式需要信任服务运营者，服务端能看到走法和型号。
+
+## 给开发者
+
+[下载源码 ZIP](https://github.com/hbcom2023/Xiangqi3D/archive/refs/heads/main.zip) · [开发与打包](docs/development.md) · [好友中继部署](docs/relay.md) · [更新记录](CHANGELOG.md)
+
+源码版需要 Python 3.10 或更高版本。完整解压后双击 **启动弈境.bat**，或在项目目录运行 `python -B game.py`。游戏本体使用 Python 标准库，三维资源已随源码提供。
 
 ## 对局与反馈
 
